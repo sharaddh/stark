@@ -7,6 +7,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Home, User, ShoppingCart, Heart } from 'lucide-react';
 import { TbCategory } from 'react-icons/tb';
 import AIAssistantModal from './Category';
+import { isTokenValid } from '../utils/authUtils';
 
 const BottomNavbar = () => {
   const location = useLocation();
@@ -65,11 +66,9 @@ const BottomNavbar = () => {
   const handleTabClick = useCallback(
     (tab, index) => {
       const protectedRoutes = ['/cart', '/wishlist', '/dashboard'];
-      const token = localStorage.getItem('token');
       createRipple(index);
 
-      if (protectedRoutes.includes(tab.path) && !token) {
-        console.log('No token found, redirecting to login');
+      if (protectedRoutes.includes(tab.path) && !isTokenValid(localStorage.getItem('token'))) {
         navigate('/login');
         return;
       }

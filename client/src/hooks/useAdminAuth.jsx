@@ -16,9 +16,7 @@ const useAdminAuth = () => {
       if (!token) {
         throw new Error('No admin token found. Please log in.');
       }
-      console.log('Verifying admin token:', token);
       const verifyRes = await axios.get('/api/admin/auth/verify-token');
-      console.log('Verify token response:', verifyRes.data);
       if (!verifyRes.data.success || verifyRes.data.admin?.role !== 'admin') {
         throw new Error('Admin access required');
       }

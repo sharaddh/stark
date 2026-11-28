@@ -119,15 +119,9 @@ const AdminAuth = () => {
     }
 
     try {
-      // Log the payload for debugging
-      console.log('Login Payload:', { phoneNumber, password });
-
       const response = await axios.post('/api/admin/auth/login', { phoneNumber, password }, {
         headers: { 'Content-Type': 'application/json' },
       });
-
-      // Log the full response for debugging
-      console.log('Login Response:', response.data);
 
       const { token } = response.data;
       if (!token) {
@@ -138,7 +132,6 @@ const AdminAuth = () => {
       toast.success('Logged in successfully!');
       navigate('/admin/dashboard');
     } catch (error) {
-      console.error('Login Error:', error.response?.data || error.message);
       const errorMessage = error.response?.data?.message || 'Login failed. Please check your credentials.';
       toast.error(errorMessage);
     } finally {

@@ -79,10 +79,7 @@ const AdminDashboard = () => {
           throw new Error('No admin token found. Please log in.');
         }
 
-        // Verify token
-        console.log('Verifying admin token:', token);
         const verifyRes = await axios.get('/api/admin/auth/verify-token');
-        console.log('Verify token response:', verifyRes.data);
 
         // Flexible admin validation
         const adminData = verifyRes.data.admin || {};

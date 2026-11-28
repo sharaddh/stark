@@ -1,13 +1,11 @@
 import React from 'react';
 import { Navigate } from 'react-router-dom';
-
-const isAdminAuthenticated = () => {
-  // Replace with your admin auth logic
-  return !!localStorage.getItem('adminToken');
-};
+import { isTokenValid } from '../utils/authUtils';
 
 const AdminProtectedRoute = ({ children }) => {
-  if (!isAdminAuthenticated()) {
+  const token = localStorage.getItem('adminToken');
+  if (!isTokenValid(token)) {
+    localStorage.removeItem('adminToken');
     return <Navigate to="/admin/login" replace />;
   }
   return children;

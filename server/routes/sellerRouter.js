@@ -159,6 +159,13 @@ router.post('/login', loginLimiter, validateRequiredFields(['phoneNumber', 'pass
       });
     }
 
+    if (seller.status === 'disabled') {
+      return res.status(403).json({
+        success: false,
+        message: 'Seller account is disabled. Please contact support.',
+      });
+    }
+
     const token = generateToken(seller._id, seller.phoneNumber);
 
     res.status(200).json({

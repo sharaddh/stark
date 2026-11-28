@@ -223,7 +223,7 @@
 // export default React.memo(LoginRegister);
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 // useraxios, not '../axios': this page talks to /api/user/auth/*. The '../axios' instance
 // is the admin one -- it attaches adminToken and hard-redirects to /admin/login on any
 // 401/403, which would bounce a customer with a wrong PIN to the admin login page.
@@ -243,7 +243,6 @@ const LoginRegister = () => {
   const [loading, setLoading] = useState(false);
   const pinRefs = useRef([]);
   const navigate = useNavigate();
-  const location = useLocation();
   const countryCode = '+91';
 
   const fullPhoneNumber = `${countryCode}${phoneNumber}`;
@@ -262,31 +261,12 @@ const LoginRegister = () => {
       setLoading(true);
       try {
         const res = await callback();
-        console.log('API Response:', res.data); // Debug API response
         toast.dismiss(loadingToast);
         toast.success(res.data.message || successMessage, { duration: 3000 });
         if (res.data.token) {
           localStorage.setItem('token', res.data.token);
-          console.log('Token stored:', res.data.token); // Debug token
-          try {
-            const profileRes = await axios.get('/api/user/auth/profile', {
-              headers: { Authorization: `Bearer ${res.data.token}` },
-            });
-            console.log('Profile Response:', profileRes.data); // Debug profile
-            if (location.pathname !== '/') {
-              console.log('Navigating to /');
-              navigate('/', { replace: true });
-            }
-          } catch (err) {
-            console.error('Profile check failed:', err.response?.data || err.message);
-            toast.error('Profile fetch failed, proceeding to home.');
-            if (location.pathname !== '/') {
-              console.log('Navigating to / after profile failure');
-              navigate('/', { replace: true });
-            }
-          }
+          navigate('/', { replace: true });
         } else {
-          console.warn('No token received in response');
           toast.error('Login failed: No token received');
         }
       } catch (err) {
@@ -299,18 +279,12 @@ const LoginRegister = () => {
               : err.code === 'ECONNABORTED'
                 ? 'Request timed out. Check your network.'
                 : err.response?.data?.message || 'An error occurred';
-        console.error('API Call Error:', {
-          url: err.config?.url,
-          status: err.response?.status,
-          data: err.response?.data,
-          message: err.message,
-        });
         toast.error(errorMessage, { duration: 4000 });
       } finally {
         setLoading(false);
       }
     },
-    [navigate, location]
+    [navigate]
   );
 
   const handleContinue = useCallback(() => {
@@ -364,16 +338,6 @@ const LoginRegister = () => {
   useEffect(() => {
     if (showPinInput && pinRefs.current[0]) pinRefs.current[0].focus();
   }, [showPinInput]);
-
-  // Prevent redirect to /admin/login if token exists
-  useEffect(() => {
-    const token = localStorage.getItem('token');
-    console.log('Current path:', location.pathname, 'Token:', !!token); // Debug
-    if (token && location.pathname === '/admin/login') {
-      console.log('Token found, redirecting to /');
-      navigate('/', { replace: true });
-    }
-  }, [location, navigate]);
 
   return (
     <div className="min-h-screen flex items-start relative justify-center bg-gradient-to-br from-purple-200 via-purple-200 to-purple-300">

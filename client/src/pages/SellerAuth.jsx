@@ -591,6 +591,7 @@ import { Toaster, toast } from 'react-hot-toast';
 import { motion, AnimatePresence } from 'framer-motion';
 import bgImage from '../assets/login.jpeg'; // Placeholder for background image
 import logo from '../assets/slogo.webp'; // Placeholder for logo
+import { isTokenValid } from '../utils/authUtils';
 
 const SellerAuth = () => {
   const navigate = useNavigate();
@@ -620,16 +621,16 @@ const SellerAuth = () => {
       return;
     }
     localStorage.setItem('sellerToken', token);
-    axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
   }, []);
 
   useEffect(() => {
     const storedToken = localStorage.getItem('sellerToken');
-    if (storedToken && storedToken !== 'login') {
-      storeToken(storedToken);
-      navigate('/seller/dashboard');
+    if (isTokenValid(storedToken)) {
+      navigate('/seller/dashboard', { replace: true });
+    } else if (storedToken) {
+      localStorage.removeItem('sellerToken');
     }
-  }, [navigate, storeToken]);
+  }, [navigate]);
 
   useEffect(() => {
     return () => {
@@ -822,13 +823,10 @@ const SellerAuth = () => {
   }, []);
 
   useEffect(() => {
-    if (otpSent && resendTimer > 0) {
-      const timer = setInterval(() => {
-        setResendTimer((prev) => (prev <= 1 ? 0 : prev - 1));
-      }, 1000);
-      return () => clearInterval(timer);
-    }
-  }, [otpSent, countryCode, formData.phoneNumber, validateForm]);
+    if (!otpSent || resendTimer <= 0) return undefined;
+    const timer = setTimeout(() => setResendTimer((prev) => prev - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [otpSent, resendTimer]);
 
   useEffect(() => {
     if (otpSent && otpRefs.current[0]) otpRefs.current[0].focus();

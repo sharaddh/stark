@@ -1,32 +1,11 @@
 import React from 'react';
 import { Navigate } from 'react-router-dom';
-
-// Helper to check if JWT is expired
-function isTokenValid(token) {
-  if (!token) return false;
-  try {
-    const [, payload] = token.split('.');
-    if (!payload) return false;
-    const decoded = JSON.parse(atob(payload));
-    if (!decoded.exp) return false;
-    // exp is in seconds, Date.now() in ms
-    return decoded.exp * 1000 > Date.now();
-  } catch {
-    return false;
-  }
-}
-
-const isAuthenticated = () => {
-  const token = localStorage.getItem('token');
-  if (!token || !isTokenValid(token)) {
-    localStorage.removeItem('token');
-    return false; 
-  }
-  return true;
-};
+import { isTokenValid } from '../utils/authUtils';
 
 const ProtectedRoute = ({ children }) => {
-  if (!isAuthenticated()) {
+  const token = localStorage.getItem('token');
+  if (!isTokenValid(token)) {
+    localStorage.removeItem('token');
     return <Navigate to="/login" replace />;
   }
   return children;

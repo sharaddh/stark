@@ -507,7 +507,7 @@ const CheckoutPage = () => {
             updateData.lastName = lastName.join(' ') || '';
           }
           if (userDetails.email) updateData.email = userDetails.email;
-          await axios.patch('/api/user/auth/profile', updateData, {
+          await axios.put('/api/user/profile', updateData, {
             headers: { Authorization: `Bearer ${token}` },
           });
           // Update local userDetails with server response

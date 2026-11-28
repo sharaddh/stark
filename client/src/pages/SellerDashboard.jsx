@@ -33,7 +33,6 @@ const SellerDashboard = () => {
   useEffect(() => {
     const fetchDashboardData = async () => {
       const token = localStorage.getItem('sellerToken');
-      console.log('Retrieved sellerToken:', token); // Debug: Log token
 
       if (!token || typeof token !== 'string' || token.trim() === '') {
         console.log('No valid sellerToken found, redirecting to login');
@@ -46,7 +45,6 @@ const SellerDashboard = () => {
 
       try {
         const config = { headers: { Authorization: `Bearer ${token}` } };
-        console.log('Fetching dashboard data with config:', config); // Debug: Log config
 
         const [productsRes, ordersRes, revenueRes, profileRes, categoriesRes] = await Promise.all([
           axios.get('/api/seller/auth/products', config).catch((err) => {
@@ -66,18 +64,10 @@ const SellerDashboard = () => {
           }),
         ]);
 
-        console.log('API Responses:', {
-          products: productsRes.data,
-          orders: ordersRes.data,
-          revenue: revenueRes.data,
-          profile: profileRes.data,
-          categories: categoriesRes.data,
-        }); // Debug: Log responses
-
         setProducts(productsRes.data.data?.products || []);
         setOrders(ordersRes.data.data?.orders || []);
         setRevenue(
-          productsRes.data.data || {
+          revenueRes.data.data || {
             totalRevenue: 0,
             onlineRevenue: 0,
             codRevenue: 0,
@@ -112,7 +102,6 @@ const SellerDashboard = () => {
   }, [navigate]);
 
   const handleLogout = () => {
-    console.log('Logging out, clearing sellerToken'); // Debug: Log logout
     localStorage.removeItem('sellerToken');
     navigate('/seller/login');
     toast.success('Logged out successfully');
